@@ -1,0 +1,34 @@
+{
+    "play": "https://play.google.com/store/apps/details?id=com.metaphase.mediom",
+    "appStore": "",
+    "apks": [
+        {
+            "file": "/apk/mediom-1.0.0-98.apk",
+            "version": "1.0.0",
+            "build": 98,
+            "tv": false
+        },
+        {
+            "file": "/apk/mediom-1.0.0-98.apk",
+            "version": "1.0.0",
+            "build": 98,
+            "tv": true
+        }
+    ],
+    "desktop": [
+        {
+            "os": "windows",
+            "file": "/apk/Mediom-Setup-1.0.0-98.exe",
+            "version": "1.0.0",
+            "build": 98,
+            "size": "28 MB"
+        },
+        {
+            "os": "mac",
+            "file": "/apk/Mediom-1.0.0-98.dmg",
+            "version": "1.0.0",
+            "build": 98,
+            "size": "30 MB"
+        }
+    ]
+}

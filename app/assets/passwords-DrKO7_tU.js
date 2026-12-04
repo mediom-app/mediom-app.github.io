@@ -1,0 +1,1 @@
+function n(a,t){var e;try{const o=window.PasswordCredential;o&&((e=navigator.credentials)!=null&&e.store)&&navigator.credentials.store(new o({id:a,password:t,name:a})).catch(()=>{})}catch{}}export{n as o};

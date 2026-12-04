@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#151515" />
+<meta name="color-scheme" content="dark" />
+<title>مدیوم | فیلم و سریال</title>
+<meta name="description" content="مدیوم — معرفی و اطلاعات فیلم و سریال" />
+<!-- Installable as an app on phones (user 2026-12-01); files published by stage.sh (codeberg.sh, github.sh). -->
+<link rel="manifest" href="/manifest.json?v=3" />
+<link rel="apple-touch-icon" href="/icons/icon-180.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="مدیوم" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<script>
+// Chrome may offer install before the app script is loaded: keep the event for
+// src/components/InstallBar.tsx (captureInstallPrompt reads window.__mediomBip).
+window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.__mediomBip = e; });
+</script>
+<style>
+html, body { background: #151515; color: #ddd; margin: 0; }
+#boot { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; font: 15px/1.7 system-ui, sans-serif; text-align: center; padding: 0 16px; }
+#boot .spin { width: 34px; height: 34px; border: 3px solid #444; border-top-color: #f5c518; border-radius: 50%; animation: s 0.9s linear infinite; }
+#boot button { margin-top: 12px; padding: 8px 22px; font: inherit; border: 0; border-radius: 8px; background: #f5c518; color: #111; cursor: pointer; }
+@keyframes s { to { transform: rotate(360deg); } }
+</style>
+<script>
+// Mediom mirror loader (web/deploy/pages/loader.html; user 2026-11-30: "only
+// the backup domain lookup code on it"). The mirror (mediom.codeberg.page, …)
+// holds only this page. It finds a working API host — same order as the apps'
+// BaseUrlResolver and web/src/api/apiHost.ts — then loads the web app itself
+// from that host's /web/ (fin2 serves the mirror build there, CORS *), so the
+// host that answers the API also delivers the app. mediom.app is the main
+// site: canonical points there, TVs go to its /tv/.
+(function () {
+  var SITE = 'https://mediom.app';
+  var link = document.createElement('link');
+  link.rel = 'canonical';
+  link.href = SITE + location.pathname;
+  document.head.appendChild(link);
+  if (/SMART-TV|SmartTV|Web0S/i.test(navigator.userAgent)) {
+    // This mirror's own TV copy (codeberg.sh publishes it): mediom.app may be filtered.
+    location.replace(location.origin + '/tv/index.html#' + location.pathname + location.search);
+    return;
+  }
+
+  // Telegram Mini App (2026-11-30): this page is the Mini App URL. Keep
+  // Telegram's launch data (URL hash; the app's router drops it) for
+  // web/src/telegram.ts, tell Telegram we are up (its placeholder goes, our
+  // spinner shows), and turn a deep link t.me/<bot>/<app>?startapp=t<id> into
+  // /title/<id>. No telegram.org script: filtered in Iran.
+  (function () {
+    var h;
+    try { h = new URLSearchParams(location.hash.replace(/^#/, '')); } catch (e) { return; }
+    if (!h.get('tgWebAppData') && !h.get('tgWebAppPlatform')) return;
+    var sp = h.get('tgWebAppStartParam') || '';
+    try {
+      sessionStorage.setItem('mediom.tg', JSON.stringify({
+        initData: h.get('tgWebAppData') || '', platform: h.get('tgWebAppPlatform') || '',
+        version: h.get('tgWebAppVersion') || '', startParam: sp,
+      }));
+    } catch (e) {}
+    function post(t, d) {
+      try {
+        if (window.TelegramWebviewProxy) window.TelegramWebviewProxy.postEvent(t, JSON.stringify(d || {}));
+        else if (window.external && 'notify' in window.external) window.external.notify(JSON.stringify({ eventType: t, eventData: d || {} }));
+        else if (window.parent !== window) window.parent.postMessage(JSON.stringify({ eventType: t, eventData: d || {} }), '*');
+      } catch (e) {}
+    }
+    post('web_app_set_header_color', { color: '#151515' });
+    post('web_app_set_background_color', { color: '#151515' });
+    post('web_app_ready');
+    post('web_app_expand');
+    var m = /^t(\d+)$/.exec(sp);
+    if (m && location.pathname === '/') history.replaceState(null, '', '/title/' + m[1]);
+  })();
+
+  // Host list + key XOR+base64 encoded (deploy/obf/obfuscate.mjs) so a plain
+  // strings / view-source can't harvest the fallback domains or the key in one
+  // shot. Defeats bulk extraction only. Key [_ok] matches the apps / apiHost.ts.
+  var _ok = [106, 31, 196, 147, 46, 87, 184, 5, 225, 125, 57, 162, 76, 214, 128, 17, 91];
+  function _d(s) { var b = atob(s), o = '', i; for (i = 0; i < b.length; i++) o += String.fromCharCode(b.charCodeAt(i) ^ _ok[i % _ok.length]); return o; }
+  var P = _d('RX604wE63WGIElSNOuSveDUOery9Xj/I');
+  var MAIN = _d('Amuw411tlyqADVCMIbPkeDQHMaXjXg==') + P;
+  var BUILT_IN = [MAIN, _d('Amuw411tlyqMHEnLYrzlZTwPa+ryXic=') + P, _d('Amuw411tlyqMHEnLYqLpejQedq+9TyfI') + P];
+  var LEGACY = _d('Amuw411tlyqADUmMOLn1YzIZa7L6SyDLMtNJF8Eju69wKxowovpCOtlxjg8W1H756X8/D2fq40Yn');
+  var ENC_KEY = _d('Mn219Fgx/GiiGkHAOpDLKB8nKa7LHxWNZpZPcZML4flYMxImi9F/MdRSuEA=');
+  var SIG_PUB = _d('KFu81mB49VOvD0nlPpvseSwwbaPAQzWLcKosd/AbmuZ2AVhtvaRYIv001SRV9BXksWQpBVKH9mk47UKJT0vFe+XLZRItePH2Qjj6dbJScpscm7hAIh9o+Q==');
+  var PLAIN_TXT_HOST = _d('AHqw9EsjlmSRDQ==');
+  var ENC_TXT_HOST = _d('DHao/gA53XGSC1zQYqLvYQ==');
+  var DOH = ['https://1.1.1.1/dns-query', 'https://dns.google/resolve'];
+  var LS_KEY = 'mediom.api_base_v1';
+  // Encrypted host lists, same key as the TXT record (hosts encoded above).
+  var BASE_LISTS = [_d('Amuw411tlyqMGF3ALaXlPy8Farb6XSPObIQKSpV+4q5yNAcwpvJdMs0rlQVN'),
+    _d('Amuw411tlyqMGF3ALaXlPzEPa6P2WnnZdZFSW8M/s/U/LxJr'),
+    _d('Amuw411tlyqMGF3ALaXlPzYPa6XjRjbLYM8IUo0ut/N0LkRrvOc='),
+    _d('Amuw411tlyqMGF3ALaXlPy8DdKvnRzyWZJENFsAtpeVkdR5nsA==')];
+
+  function lsGet() { try { return localStorage.getItem(LS_KEY); } catch (e) { return null; } }
+  function lsSet(v) { try { localStorage.setItem(LS_KEY, v); } catch (e) {} }
+
+  function get(url, headers) {
+    var ctl = window.AbortController ? new AbortController() : null;
+    var t = setTimeout(function () { if (ctl) ctl.abort(); }, 5000);
+    return fetch(url, { headers: headers || {}, signal: ctl ? ctl.signal : undefined, cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .catch(function () { return null; })
+      .then(function (j) { clearTimeout(t); return j; });
+  }
+  function webBase(api) { return api.replace(/^(https:\/\/[^\/]+).*$/, '$1') + '/web/'; }
+
+  // A host counts when its API answers op=trending in its own shape.
+  function probe(api) {
+    return get(api + '?op=trending', { Accept: 'application/json' }).then(function (j) {
+      return j && 'result' in j && Array.isArray(j.queries) ? { api: api } : null;
+    });
+  }
+  // App files: the working API host's /web/ first (fin2 serves them there),
+  // then this mirror's own copy (/app/, published with the loader by
+  // codeberg.sh — 2026-12-01: a phone that reached only the legacy API host,
+  // which forwards the API path alone, got "اتصال … برقرار نشد"), then the
+  // main API host, then the Cloudflare Pages copy.
+  function findShell(api) {
+    var bases = [webBase(api), location.origin + '/app/', webBase(MAIN), 'https://mediom.pages.dev/'];
+    var i = 0;
+    function next() {
+      if (i >= bases.length) return Promise.resolve(null);
+      var base = bases[i++];
+      return get(base + 'shell.json').then(function (j) { return j && j.js ? { base: base, shell: j } : next(); });
+    }
+    return next();
+  }
+  // At most one request per address.
+  var seen = {};
+  function alive(api) { return seen[api] || (seen[api] = probe(api)); }
+  // How long one host may take before the others are asked too, and how long a
+  // better-ranked host may still answer after another one did.
+  var PATIENCE = 1000;
+  // Best-ranked live address of the sources (source order, then list order);
+  // addresses are probed as soon as their own source arrives.
+  function bestOf(sources) {
+    return new Promise(function (done) {
+      var waiting = {}, best = null, bestRank = -1, over = false, grace = null;
+      sources.forEach(function (_, i) { waiting[i * 1000] = 1; });
+      function finish() { if (grace) clearTimeout(grace); over = true; done(best); }
+      function update() {
+        if (over) return;
+        var left = Object.keys(waiting);
+        if (best ? left.every(function (w) { return +w > bestRank; }) : !left.length) finish();
+        else if (best && !grace) grace = setTimeout(finish, PATIENCE);
+      }
+      sources.forEach(function (src, i) {
+        src.catch(function () { return []; }).then(function (urls) {
+          delete waiting[i * 1000];
+          if (over) return;
+          urls.forEach(function (u, j) {
+            var rank = i * 1000 + j;
+            waiting[rank] = 1;
+            alive(u).then(function (h) {
+              delete waiting[rank];
+              if (h && (!best || rank < bestRank)) { best = h; bestRank = rank; }
+              update();
+            });
+          });
+          update();
+        });
+      });
+    });
+  }
+
+  // All servers asked at once, the first valid answer counts.
+  function dohTxt(name) {
+    return new Promise(function (done) {
+      var left = DOH.length;
+      DOH.forEach(function (server) {
+        get(server + '?name=' + encodeURIComponent(name) + '&type=TXT', { accept: 'application/dns-json' }).then(function (b) {
+          left--;
+          if (b && Array.isArray(b.Answer)) {
+            done(b.Answer.filter(function (a) { return a && (a.type === 16 || a.type == null); })
+              .map(function (a) { return String(a.data || '').replace(/"\s*"/g, '').replace(/"/g, ''); }));
+          } else if (!left) done([]);
+        });
+      });
+    });
+  }
+  function parseApiTxt(v) {
+    var out = [];
+    v.split(/[;,\s]+/).forEach(function (u) {
+      u = u.trim();
+      if (!u) return;
+      if (u.indexOf('://') < 0) u = 'https://' + u;
+      var m = /^https:\/\/([^\/?#]+)(\/[^?#]*)?/.exec(u);
+      if (!m) return;
+      out.push(!m[2] || m[2] === '/' ? 'https://' + m[1] + P : u);
+    });
+    return out;
+  }
+  function getText(url) {
+    var ctl = window.AbortController ? new AbortController() : null;
+    var t = setTimeout(function () { if (ctl) ctl.abort(); }, 5000);
+    return fetch(url, { headers: { Accept: 'text/plain' }, signal: ctl ? ctl.signal : undefined, cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.text() : ''; })
+      .catch(function () { return ''; })
+      .then(function (s) { clearTimeout(t); return s; });
+  }
+  // A decrypted list -> API URLs (decrypt gives null for plain text, filter pages, changed bodies).
+  function parseBaseList(body) {
+    var t = body.replace(/^\s+/, ''), out = [];
+    if (/^[<{\[]/.test(t)) return out;
+    t.split(/\r?\n/).forEach(function (line) {
+      parseApiTxt(line.split('#')[0]).forEach(function (u) {
+        var h = /^https:\/\/([^\/?#]+)/.exec(u)[1].toLowerCase();
+        if (/^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9-]+)+(:\d+)?$/.test(h) && out.indexOf(u) < 0 && out.length < 20) out.push(u);
+      });
+    });
+    return out;
+  }
+  function baseList(url) {
+    return getText(url).then(function (s) { return decrypt(s.replace(/\s+/g, '')); })
+      .then(function (p) { return p ? parseBaseList(p) : []; });
+  }
+  function b64(s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); }
+  // base64(sig(64) || nonce(12) || ciphertext+tag): verify the ECDSA P-256
+  // signature, then AES-256-GCM-decrypt. null unless the signature is valid.
+  function decrypt(s) {
+    try {
+      var all = b64(s);
+      if (all.length < 64 + 12 + 16 || !window.crypto || !crypto.subtle) return Promise.resolve(null);
+      var sig = all.slice(0, 64), raw = all.slice(64);
+      return crypto.subtle.importKey('raw', b64(SIG_PUB), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify'])
+        .then(function (pk) { return crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, pk, sig, raw); })
+        .then(function (ok) {
+          if (!ok) return null;
+          return crypto.subtle.importKey('raw', b64(ENC_KEY), 'AES-GCM', false, ['decrypt'])
+            .then(function (k) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: raw.slice(0, 12) }, k, raw.slice(12)); })
+            .then(function (p) { return new TextDecoder().decode(p); });
+        })
+        .catch(function () { return null; });
+    } catch (e) { return Promise.resolve(null); }
+  }
+  function plainTxt() {
+    return dohTxt(PLAIN_TXT_HOST).then(function (l) {
+      var out = [];
+      l.forEach(function (v) { v = v.trim(); if (v.toLowerCase().indexOf('mapi:') === 0) out = out.concat(parseApiTxt(v.slice(5))); });
+      return out;
+    });
+  }
+  function encryptedTxt() {
+    return dohTxt(ENC_TXT_HOST).then(function (l) {
+      return Promise.all(l.map(function (v) { return decrypt(v.replace(/\s+/g, '')); })).then(function (d) {
+        var out = [];
+        d.forEach(function (s) { if (s) out = out.concat(s.split(';').map(function (x) { return x.trim(); }).filter(Boolean)); });
+        return out;
+      });
+    });
+  }
+
+  // Saved address alone first; no answer in a second = every address at once
+  // (user 2026-12-02). Legacy only when nothing else answers.
+  function findApi() {
+    var cached = lsGet();
+    var start = cached || MAIN;
+    return Promise.race([alive(start), new Promise(function (r) { setTimeout(function () { r(null); }, PATIENCE); })])
+      .then(function (h) {
+        if (h) return h;
+        var legacy = alive(LEGACY);
+        return bestOf([Promise.resolve([start].concat(BUILT_IN))].concat(BASE_LISTS.map(baseList), [plainTxt(), encryptedTxt()]))
+          .then(function (b) { return b || legacy; });
+      });
+  }
+
+  function resolve() {
+    return findApi().then(function (h) {
+      return h && findShell(h.api).then(function (s) { return s ? { api: h.api, base: s.base, shell: s.shell } : null; });
+    });
+  }
+
+  function addScript(src, module) {
+    return new Promise(function (ok, fail) {
+      var s = document.createElement('script');
+      if (module) s.type = 'module';
+      s.crossOrigin = 'anonymous';
+      s.src = src;
+      s.onload = ok;
+      s.onerror = fail;
+      document.head.appendChild(s);
+    });
+  }
+
+  function boot(h) {
+    var base = h.base;
+    lsSet(h.api);
+    window.MEDIOM_API = h.api;
+    window.MEDIOM_ASSET_BASE = base;
+    window.MEDIOM_REGION = '';
+    var icon = document.createElement('link');
+    icon.rel = 'icon';
+    icon.href = base + 'favicon.png';
+    document.head.appendChild(icon);
+    (h.shell.css || []).forEach(function (c) {
+      var l = document.createElement('link');
+      l.rel = 'stylesheet';
+      l.crossOrigin = 'anonymous';
+      l.href = base + c;
+      document.head.appendChild(l);
+    });
+    var old = !Promise.allSettled || !Object.fromEntries || !Array.prototype.flat || !Array.prototype.at ||
+      !Object.hasOwn || !String.prototype.replaceAll || typeof globalThis === 'undefined' || !window.AbortController;
+    return (old ? addScript(base + 'legacy-polyfills.js?v=1', false) : Promise.resolve())
+      .then(function () { return addScript(base + h.shell.js, true); })
+      .then(function () { var b = document.getElementById('boot'); if (b) b.remove(); });
+  }
+
+  function fail() {
+    var b = document.getElementById('boot');
+    if (b) b.innerHTML = '<div>اتصال به مدیوم برقرار نشد. اینترنت را بررسی کنید.</div><button onclick="location.reload()">تلاش دوباره</button>';
+  }
+
+  window.addEventListener('DOMContentLoaded', function () {
+    resolve().then(function (h) { return h ? boot(h) : fail(); }).catch(fail);
+  });
+})();
+</script>
+</head>
+<body>
+<div id="boot"><div class="spin"></div></div>
+<div id="root"></div>
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="robots" content="noindex" />
+<meta name="theme-color" content="#151515" />
+<meta name="color-scheme" content="dark" />
+<title>مدیوم | آدرس پشتیبان</title>
+<style>
+html, body { background: #151515; color: #ddd; margin: 0; }
+main { min-height: 100vh; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; font: 15px/1.8 system-ui, -apple-system, Tahoma, sans-serif; text-align: center; padding: 24px 16px; }
+h1 { font-size: 19px; margin: 0 0 6px; color: #fff; }
+p { margin: 4px 0; max-width: 420px; }
+.spin { width: 30px; height: 30px; border: 3px solid #444; border-top-color: #f5c518; border-radius: 50%; animation: s 0.9s linear infinite; margin: 14px auto; }
+@keyframes s { to { transform: rotate(360deg); } }
+.links { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; width: 100%; max-width: 320px; }
+a.btn, button { display: block; padding: 10px 18px; font: inherit; border: 0; border-radius: 8px; background: #f5c518; color: #111; text-decoration: none; cursor: pointer; direction: ltr; }
+a.alt { background: #2a2a2a; color: #eee; }
+button { background: transparent; color: #aaa; border: 1px solid #444; direction: rtl; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<!--
+  Mediom "site unreachable" page (web/public/moved.html; user 2026-12-01).
+  The service worker (firebase-messaging-sw.js) keeps this page in its cache
+  and shows it in place of any mediom.app page that cannot be loaded at all
+  (network error: filtered / DNS / reset). It looks for a backup address that
+  answers and moves the visitor there, same path. If none answers, it lists them.
+  Backups: the built-in list, plus `web:<url>;<url>` TXT on the discovery host (DoH).
+-->
+<main>
+  <h1>این آدرس مدیوم باز نشد</h1>
+  <p id="msg">در حال رفتن به آدرس پشتیبان مدیوم…</p>
+  <div class="spin" id="spin"></div>
+  <div class="links" id="links" hidden></div>
+  <p id="note" hidden style="color:#999;font-size:13px;margin-top:14px">اگر هیچ‌کدام باز نشد، اینترنت خود را بررسی کنید یا اپ مدیوم را نصب کنید؛ اپ خودش آدرس سالم را پیدا می‌کند.</p>
+</main>
+<script>
+(function () {
+  var ALL = ['https://mediom.app', 'https://mediom.codeberg.page', 'https://mediom.pages.dev'];
+  var MIRRORS = ALL.filter(function (u) { return u !== location.origin; });
+  var DOH = ['https://1.1.1.1/dns-query', 'https://dns.google/resolve'];
+  // TXT discovery host kept out of plaintext (XOR+base64, deploy/obf/obfuscate.mjs).
+  var _ok = [106, 31, 196, 147, 46, 87, 184, 5, 225, 125, 57, 162, 76, 214, 128, 17, 91];
+  function _d(s) { var b = atob(s), o = '', i; for (i = 0; i < b.length; i++) o += String.fromCharCode(b.charCodeAt(i) ^ _ok[i % _ok.length]); return o; }
+  var TXT_HOST = _d('AHqw9EsjlmSRDQ=='), TXT_KEY = 'web:';
+  var path = location.pathname + location.search + location.hash;
+  if (path === '/moved.html') path = '/';
+
+  function within(p, ms) {
+    return new Promise(function (ok, no) {
+      var t = setTimeout(function () { no(new Error('timeout')); }, ms);
+      p.then(function (v) { clearTimeout(t); ok(v); }, function (e) { clearTimeout(t); no(e); });
+    });
+  }
+  // Reachable = the site's favicon loads as a real image. A 404 page (e.g. a
+  // suspended/removed GitHub Pages site, 2026-12-01) or a filter's block page
+  // is not an image, so it counts as down — a no-cors fetch could not tell.
+  function alive(base) {
+    return new Promise(function (ok) {
+      var img = new Image(), done = false;
+      function fin(v) { if (!done) { done = true; clearTimeout(t); img.onload = img.onerror = null; ok(v); } }
+      var t = setTimeout(function () { fin(false); }, 6000);
+      img.onload = function () { fin(img.naturalWidth > 0); };
+      img.onerror = function () { fin(false); };
+      img.src = base + '/favicon.png?t=' + Date.now();
+    });
+  }
+  function txtMirrors() {
+    var i = 0;
+    function next() {
+      if (i >= DOH.length) return Promise.resolve([]);
+      var s = DOH[i++];
+      return within(fetch(s + '?name=' + TXT_HOST + '&type=TXT', { headers: { accept: 'application/dns-json' } }), 5000)
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          var out = [];
+          (j.Answer || []).forEach(function (a) {
+            var v = String(a.data || '').replace(/"\s*"/g, '').replace(/"/g, '').trim();
+            if (v.toLowerCase().indexOf(TXT_KEY) !== 0) return;
+            v.slice(TXT_KEY.length).split(/[;,\s]+/).forEach(function (u) {
+              u = u.trim().replace(/\/+$/, '');
+              if (!u) return;
+              if (u.indexOf('://') < 0) u = 'https://' + u;
+              if (/^https:\/\/[^\/]+$/.test(u)) out.push(u);
+            });
+          });
+          return out;
+        })
+        .catch(next);
+    }
+    return next();
+  }
+  function firstAlive(list) {
+    return Promise.all(list.map(alive)).then(function (ok) {
+      var i = ok.indexOf(true);
+      return i < 0 ? null : list[i];
+    });
+  }
+  function go(base) { location.replace(base + path); }
+  function showList(list) {
+    document.getElementById('spin').hidden = true;
+    document.getElementById('msg').textContent = 'آدرس‌های پشتیبان مدیوم:';
+    var box = document.getElementById('links');
+    list.forEach(function (u, i) {
+      var a = document.createElement('a');
+      a.className = 'btn' + (i ? ' alt' : '');
+      a.href = u + path;
+      a.textContent = u.replace('https://', '');
+      box.appendChild(a);
+    });
+    var b = document.createElement('button');
+    b.textContent = 'تلاش دوباره برای ' + location.host;
+    b.onclick = function () { location.reload(); };
+    box.appendChild(b);
+    box.hidden = false;
+    document.getElementById('note').hidden = false;
+  }
+
+  firstAlive(MIRRORS).then(function (m) {
+    if (m) return go(m);
+    return txtMirrors().then(function (extra) {
+      extra = extra.filter(function (u) { return ALL.indexOf(u) < 0 && u !== location.origin; });
+      return firstAlive(extra).then(function (m2) {
+        if (m2) return go(m2);
+        showList(MIRRORS.concat(extra));
+      });
+    });
+  }).catch(function () { showList(MIRRORS); });
+})();
+</script>
+</body>
+</html>

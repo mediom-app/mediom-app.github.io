@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#151515" />
+    <!-- Dark from the first paint (no white flash before the stylesheet) and
+         dark system bars around the installed app. -->
+    <meta name="color-scheme" content="dark" />
+    <style>html { background: #151515; }</style>
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <!-- Home-screen install (iOS "Add to Home Screen", Android): own icon and
+         name, no browser chrome, page drawn under the status bar — the header
+         pads itself by the safe-area inset (styles.css). -->
+    <link rel="apple-touch-icon" href="/icons/icon-180.png?v=3" />
+    <link rel="manifest" href="/manifest.json?v=3" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="مدیوم" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>مدیوم | فیلم و سریال</title>
+    <meta name="description" content="مدیوم — معرفی و اطلاعات فیلم و سریال" />
+    <!-- Samsung / LG TV browsers get the TV build (deployed under /tv/, D-pad
+         navigation, old-engine safe). Removed from the TV build itself. -->
+    <script id="tv-redirect">
+      if (/SMART-TV|SmartTV|Web0S/i.test(navigator.userAgent)) {
+        var p = location.pathname === '/index.html' ? '/' : location.pathname;
+        location.replace('https://mediom.app/tv/index.html#' + p + location.search);
+      }
+    </script>
+    <!-- Old engines (Android 9 projectors / TV boxes ship Chromium 6x-7x and
+         never update it) lack APIs the bundle and Vite's lazy-page loader use
+         (Promise.allSettled = Chrome 76): every lazy page failed there. They
+         get the TV build's polyfills (core-js + AbortController), loaded
+         blocking so they run before the module script. Current browsers skip
+         it. Built by `npm run build`; removed from the TV build itself. -->
+    <script id="legacy-polyfills">
+      if (!Promise.allSettled || !Object.fromEntries || !Array.prototype.flat || !Array.prototype.at ||
+          !Object.hasOwn || !String.prototype.replaceAll || typeof globalThis === 'undefined' || !window.AbortController) {
+        document.write('<script src="/legacy-polyfills.js?v=1"><\/script>');
+      }
+    </script>
+    <!-- Sets window.MEDIOM_REGION; nginx answers it per visitor country. -->
+    <script src="/region.js"></script>
+    <script type="module" crossorigin src="/assets/index-_C0YHR2U.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-D2pnGdTr.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>

@@ -1,0 +1,1 @@
+window.MEDIOM_REGION = '';

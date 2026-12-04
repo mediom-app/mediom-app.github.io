@@ -1,0 +1,26 @@
+User-agent: *
+Allow: /
+Disallow: /account
+Disallow: /watch/
+Disallow: /login
+Disallow: /register
+Disallow: /forgot
+Disallow: /bind
+Disallow: /link
+Disallow: /my-list
+Disallow: /search
+
+User-agent: ExaSearchBot
+Crawl-delay: 2
+Allow: /
+Disallow: /account
+Disallow: /watch/
+Disallow: /login
+Disallow: /register
+Disallow: /forgot
+Disallow: /bind
+Disallow: /link
+Disallow: /my-list
+Disallow: /search
+
+Sitemap: https://mediom.app/sitemap.xml

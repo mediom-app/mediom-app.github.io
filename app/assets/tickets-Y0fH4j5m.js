@@ -1,0 +1,1 @@
+import{r as n}from"./index-_C0YHR2U.js";let e=0;const s=new Set;function u(r){const t=Math.max(0,Math.floor(r)||0);t!==e&&(e=t,s.forEach(a=>a(t)))}function c(){const[r,t]=n.useState(e);return n.useEffect(()=>(s.add(t),t(e),()=>{s.delete(t)}),[]),r}export{u as s,c as u};

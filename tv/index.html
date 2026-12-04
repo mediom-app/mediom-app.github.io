@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1280, user-scalable=no" />
+    <meta name="theme-color" content="#151515" />
+    <!-- Dark from the first paint (no white flash before the stylesheet) and
+         dark system bars around the installed app. -->
+    <meta name="color-scheme" content="dark" />
+    <style>html { background: #151515; }</style>
+    <link rel="icon" type="image/png" href="./favicon.png" />
+    <!-- Home-screen install (iOS "Add to Home Screen", Android): own icon and
+         name, no browser chrome, page drawn under the status bar — the header
+         pads itself by the safe-area inset (styles.css). -->
+    <link rel="apple-touch-icon" href="./icons/icon-180.png?v=3" />
+    <link rel="manifest" href="./manifest.json?v=3" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="مدیوم" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>مدیوم | فیلم و سریال</title>
+    <meta name="description" content="مدیوم — معرفی و اطلاعات فیلم و سریال" />
+    <!-- Sets window.MEDIOM_REGION; nginx answers it per visitor country. -->
+    <script src="./region.js"></script>
+    <script defer src="./assets/index-CwhLHq-g.js"></script>
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
